@@ -71,3 +71,17 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// Fallback /storage/* bila symlink public/storage tidak ada (mis. App Service
+// hasil zip deploy). Aman: path di-resolve dan dikurung di storage/app/public.
+Route::get('/storage/{path}', function (string $path) {
+    $root = realpath(storage_path('app/public'));
+    $full = $root ? realpath($root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $path)) : false;
+
+    abort_unless(
+        $root && $full && is_file($full) && str_starts_with($full, $root.DIRECTORY_SEPARATOR),
+        404
+    );
+
+    return response()->file($full, ['Cache-Control' => 'public, max-age=604800']);
+})->where('path', '.*')->name('storage.fallback');
