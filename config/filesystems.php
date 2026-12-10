@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Route bawaan /storage/* (disk local) di-off supaya tidak menutupi
+            // route storage.fallback yang menyajikan storage/app/public.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
